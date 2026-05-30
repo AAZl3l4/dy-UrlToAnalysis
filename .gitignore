@@ -1,0 +1,9 @@
+node_modules/
+.browser-data/
+server.pid
+test_result.json
+debug.log
+debug*.png
+test*.js
+test*.ps1
+start.bat
