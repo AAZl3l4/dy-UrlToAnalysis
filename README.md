@@ -74,8 +74,8 @@ nnews/
 
 ```bash
 # 克隆项目
-git clone https://github.com/yourname/douyin-comment-analyzer.git
-cd douyin-comment-analyzer
+git clone https://github.com/AAZl3l4/dy-UrlToAnalysis.git
+cd dy-UrlToAnalysis
 
 # 双击运行 run.bat，选择 5 安装依赖，然后选择 1 启动服务
 # 或命令行方式：
@@ -101,7 +101,7 @@ run.bat start      # 启动服务
 1. 在浏览器打开 [www.douyin.com](https://www.douyin.com) 并登录账号
 2. 按 `F12` 打开开发者工具
 3. 切换到 **Network（网络）** 标签页
-4. 刷新页面，在请求列表中点击任意请求
+4. 刷新页面，在请求列表中点击任意api请求(https://www-hj.douyin.com/* 开头的)
 5. 在右侧找到 **Request Headers（请求头）**
 6. 找到 **Cookie:** 这一行，复制整个值
 7. 粘贴到工具页面的 Cookie 输入框中
