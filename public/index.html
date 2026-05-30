@@ -3,315 +3,630 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>抖音评论分析工具</title>
+  <title>抖音评论分析</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts-wordcloud@2.1.0/dist/echarts-wordcloud.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
   <style>
-    * { font-family: 'Noto Sans SC', sans-serif; }
-    body { background: #0a0a1a; color: #e0e0e0; }
-    .glass {
-      background: rgba(255,255,255,0.04);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
+    :root {
+      --accent: #0071E3;
+      --accent-hover: #0077ED;
+      --text-primary: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --text-tertiary: #86868b;
+      --bg-primary: #ffffff;
+      --bg-secondary: #f5f5f7;
+      --bg-tertiary: #fbfbfd;
+      --border: #d2d2d7;
+      --border-light: #e8e8ed;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.1), 0 4px 12px rgba(0,0,0,0.05);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --radius-xs: 8px;
     }
-    .glass-bright {
-      background: rgba(255,255,255,0.07);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 16px;
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
     }
-    .gradient-text {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      color: var(--text-primary);
+      background: var(--bg-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
     }
-    .gradient-btn {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      transition: all 0.3s ease;
+
+    .nav-blur {
+      backdrop-filter: saturate(180%) blur(20px);
+      background: rgba(255,255,255,0.72);
+      border-bottom: 0.5px solid var(--border-light);
     }
-    .gradient-btn:hover {
-      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
-      transform: translateY(-1px);
-      box-shadow: 0 8px 25px rgba(102,126,234,0.4);
+
+    .hero-title {
+      font-size: clamp(36px, 5vw, 56px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      color: var(--text-primary);
     }
-    .gradient-btn:disabled {
-      opacity: 0.5;
+
+    .hero-sub {
+      font-size: clamp(17px, 2vw, 21px);
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .section-title {
+      font-size: clamp(28px, 3.5vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      font-size: 17px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--bg-primary);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      border: 0.5px solid var(--border-light);
+      transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-flat {
+      background: var(--bg-primary);
+      border-radius: var(--radius);
+      border: 0.5px solid var(--border-light);
+    }
+
+    .input-apple {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 17px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      font-family: inherit;
+    }
+
+    .input-apple::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .input-apple:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,113,227,0.15);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 32px;
+      font-size: 17px;
+      font-weight: 500;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 980px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, opacity 0.2s;
+      font-family: inherit;
+      letter-spacing: -0.01em;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
       cursor: not-allowed;
       transform: none;
-      box-shadow: none;
     }
-    .stat-card {
-      background: linear-gradient(135deg, rgba(102,126,234,0.15), rgba(118,75,162,0.15));
-      border: 1px solid rgba(102,126,234,0.2);
-      border-radius: 16px;
-      transition: transform 0.2s ease;
-    }
-    .stat-card:hover { transform: translateY(-2px); }
-    .chart-container {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 16px;
-      padding: 20px;
-    }
-    .comment-item {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 12px;
-      padding: 16px;
-      transition: all 0.2s ease;
-    }
-    .comment-item:hover {
-      background: rgba(255,255,255,0.06);
-      border-color: rgba(102,126,234,0.3);
-    }
-    .progress-bar {
-      background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
-      background-size: 200% 100%;
-      animation: shimmer 2s linear infinite;
-    }
-    @keyframes shimmer {
-      0% { background-position: -200% 0; }
-      100% { background-position: 200% 0; }
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .fade-in { animation: fadeIn 0.5s ease forwards; }
-    .tab-btn {
-      padding: 8px 20px;
-      border-radius: 8px;
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid var(--accent);
+      border-radius: 980px;
       cursor: pointer;
-      transition: all 0.2s ease;
-      border: 1px solid transparent;
+      transition: background 0.2s, color 0.2s, transform 0.15s;
+      font-family: inherit;
     }
-    .tab-btn.active {
-      background: rgba(102,126,234,0.2);
-      border-color: rgba(102,126,234,0.4);
-      color: #a78bfa;
+
+    .btn-secondary:hover {
+      background: var(--accent);
+      color: #fff;
     }
-    .tab-btn:not(.active):hover {
-      background: rgba(255,255,255,0.05);
+
+    .btn-secondary:active {
+      transform: scale(0.97);
     }
-    .sentiment-positive { color: #4ade80; }
-    .sentiment-negative { color: #f87171; }
-    .sentiment-neutral { color: #94a3b8; }
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
-    .pulse-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: #4ade80;
-      animation: pulse 1.5s ease-in-out infinite;
+
+    .stat-value {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text-primary);
     }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(1.5); }
+
+    .stat-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 6px;
     }
-    .cookie-input {
+
+    .tab-nav {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-xs);
+      padding: 3px;
+    }
+
+    .tab-item {
+      padding: 8px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      font-family: inherit;
+    }
+
+    .tab-item.active {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .tab-item:not(.active):hover {
+      color: var(--text-primary);
+    }
+
+    .chart-card {
+      background: var(--bg-primary);
+      border-radius: var(--radius);
+      border: 0.5px solid var(--border-light);
+      padding: 28px;
+      transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .chart-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .chart-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+      letter-spacing: -0.01em;
+    }
+
+    .comment-card {
+      padding: 16px 20px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-tertiary);
+      border: 0.5px solid var(--border-light);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .comment-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--bg-secondary);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .cookie-collapse {
       max-height: 0;
       overflow: hidden;
-      transition: max-height 0.3s ease;
+      transition: max-height 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.3s;
+      opacity: 0;
     }
-    .cookie-input.show { max-height: 200px; }
+
+    .cookie-collapse.open {
+      max-height: 200px;
+      opacity: 1;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.05s; }
+    .reveal-delay-2 { transition-delay: 0.1s; }
+    .reveal-delay-3 { transition-delay: 0.15s; }
+    .reveal-delay-4 { transition-delay: 0.2s; }
+    .reveal-delay-5 { transition-delay: 0.25s; }
+    .reveal-delay-6 { transition-delay: 0.3s; }
+    .reveal-delay-7 { transition-delay: 0.35s; }
+    .reveal-delay-8 { transition-delay: 0.4s; }
+
+    .sentiment-positive { color: #34c759; }
+    .sentiment-negative { color: #ff3b30; }
+    .sentiment-neutral { color: var(--text-tertiary); }
+
+    .badge-positive { background: rgba(52,199,89,0.1); color: #34c759; }
+    .badge-negative { background: rgba(255,59,48,0.1); color: #ff3b30; }
+    .badge-neutral { background: rgba(142,142,147,0.1); color: #8e8e93; }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .rank-1 { background: linear-gradient(135deg, #FFD700, #FFA500); color: #fff; }
+    .rank-2 { background: linear-gradient(135deg, #C0C0C0, #A0A0A0); color: #fff; }
+    .rank-3 { background: linear-gradient(135deg, #CD7F32, #A0522D); color: #fff; }
+    .rank-default { background: var(--bg-secondary); color: var(--text-tertiary); }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #c1c1c6; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a1a1a6; }
+
+    .video-info-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    .error-card {
+      background: rgba(255,59,48,0.04);
+      border: 1px solid rgba(255,59,48,0.15);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .filter-select {
+      padding: 10px 14px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.25s;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .filter-select:focus {
+      border-color: var(--accent);
+    }
+
+    .avatar-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .icon-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .icon-text svg {
+      width: 16px;
+      height: 16px;
+      fill: var(--text-tertiary);
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border-light);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .tab-content {
+      animation: fadeSlideIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .divider {
+      height: 0.5px;
+      background: var(--border-light);
+    }
+
+    .cookie-hint {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+    }
+
+    .cookie-hint ol {
+      padding-left: 20px;
+    }
+
+    .cookie-hint li {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    .cookie-hint kbd {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    .cookie-hint .accent { color: var(--accent); }
   </style>
 </head>
-<body class="min-h-screen">
-  <!-- 头部 -->
-  <header class="py-8 px-4">
-    <div class="max-w-7xl mx-auto text-center">
-      <h1 class="text-4xl md:text-5xl font-black gradient-text mb-3">抖音评论分析工具</h1>
-      <p class="text-gray-400 text-lg">输入抖音分享链接，一键获取评论区全部评论与深度分析</p>
+<body>
+  <nav class="nav-blur fixed top-0 left-0 right-0 z-50">
+    <div class="max-w-[1200px] mx-auto px-6 h-12 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="font-semibold text-sm" style="color:var(--text-primary)">评论分析</span>
+      </div>
+      <a href="https://github.com/AAZl3l4/dy-UrlToAnalysis" target="_blank" class="text-xs" style="color:var(--text-tertiary)">GitHub</a>
     </div>
-  </header>
+  </nav>
 
-  <!-- 输入区域 -->
-  <section class="px-4 pb-8">
-    <div class="max-w-3xl mx-auto glass p-6">
-      <div class="flex flex-col gap-4">
-        <div>
-          <label class="block text-sm text-gray-400 mb-2">抖音分享链接</label>
-          <input id="urlInput" type="text" placeholder="粘贴抖音分享链接，如 https://v.douyin.com/xxxxxx/"
-            class="w-full bg-black/30 border border-white/10 rounded-xl px-5 py-3.5 text-white placeholder-gray-500 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/30 transition-all">
+  <main>
+    <section class="pt-32 pb-16 px-6">
+      <div class="max-w-[720px] mx-auto text-center">
+        <h1 class="hero-title mb-4">抖音评论<br>深度分析</h1>
+        <p class="hero-sub mb-10">输入分享链接，获取评论区的全部评论与多维度可视化分析</p>
+
+        <div class="card p-6 text-left" style="box-shadow:var(--shadow-lg)">
+          <div class="mb-4">
+            <input id="urlInput" type="text" class="input-apple" placeholder="粘贴抖音分享链接">
+          </div>
+          <div class="mb-4">
+            <button id="cookieToggle" class="text-sm font-medium flex items-center gap-1 bg-transparent border-none cursor-pointer" style="color:var(--accent); font-family:inherit">
+              <svg class="w-4 h-4 transition-transform duration-300" id="cookieArrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+              添加 Cookie 可获取全部评论
+            </button>
+            <div id="cookieSection" class="cookie-collapse">
+              <textarea id="cookieInput" rows="3" class="input-apple mt-3 resize-none text-sm" placeholder="从浏览器开发者工具中复制 Cookie 粘贴到此处" style="font-size:14px"></textarea>
+            </div>
+          </div>
+          <button id="fetchBtn" class="btn-primary w-full">开始分析</button>
         </div>
-        <div>
-          <button id="cookieToggle" class="text-sm text-gray-500 hover:text-gray-300 transition-colors flex items-center gap-1">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-            添加Cookie可抓取全部评论数据
-          </button>
-          <div id="cookieSection" class="cookie-input">
-            <textarea id="cookieInput" rows="3" placeholder="从浏览器开发者工具中复制Cookie粘贴到此处..."
-              class="w-full mt-2 bg-black/30 border border-white/10 rounded-xl px-5 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-purple-500/50 text-sm resize-none"></textarea>
+      </div>
+    </section>
+
+    <section id="errorSection" class="px-6 pb-8 hidden">
+      <div class="max-w-[720px] mx-auto"></div>
+    </section>
+
+    <section id="progressSection" class="px-6 pb-8 hidden">
+      <div class="max-w-[720px] mx-auto">
+        <div class="card p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="spinner"></div>
+            <span id="progressText" class="text-sm font-medium" style="color:var(--text-secondary)">正在处理...</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill" style="width:10%"></div>
           </div>
         </div>
-        <button id="fetchBtn" class="gradient-btn text-white font-semibold py-3.5 px-8 rounded-xl text-lg">
-          开始分析
-        </button>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 错误提示区域 -->
-  <section id="errorSection" class="px-4 pb-8 hidden"></section>
+    <section id="resultSection" class="hidden">
+      <div class="max-w-[1200px] mx-auto px-6">
 
-  <!-- 进度提示 -->
-  <section id="progressSection" class="px-4 pb-8 hidden">
-    <div class="max-w-3xl mx-auto glass p-6">
-      <div class="flex items-center gap-3 mb-4">
-        <div class="pulse-dot"></div>
-        <span id="progressText" class="text-gray-300">正在处理...</span>
-      </div>
-      <div class="w-full bg-white/5 rounded-full h-2 overflow-hidden">
-        <div id="progressBar" class="progress-bar h-full rounded-full transition-all duration-500" style="width: 30%"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 结果区域 -->
-  <section id="resultSection" class="px-4 pb-16 hidden">
-    <div class="max-w-7xl mx-auto">
-
-      <!-- 视频信息 -->
-      <div id="videoInfo" class="glass-bright p-6 mb-8 fade-in">
-        <div class="flex flex-col md:flex-row gap-6">
-          <img id="videoCover" src="" alt="" class="w-48 h-64 object-cover rounded-xl hidden">
-          <div class="flex-1">
-            <h2 id="videoTitle" class="text-xl font-bold text-white mb-3"></h2>
-            <div class="flex flex-wrap gap-4 text-sm text-gray-400">
-              <span id="videoAuthor" class="flex items-center gap-1">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-              </span>
-              <span id="commentCount" class="flex items-center gap-1">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              </span>
-              <span id="likeCount" class="flex items-center gap-1">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-              </span>
-              <span id="shareCount" class="flex items-center gap-1">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
-              </span>
+        <div id="videoInfo" class="video-info-card mb-8 reveal">
+          <div class="flex flex-col md:flex-row gap-6">
+            <img id="videoCover" src="" alt="" class="w-44 h-56 object-cover rounded-2xl hidden" style="box-shadow:var(--shadow-md)">
+            <div class="flex-1">
+              <h2 id="videoTitle" class="text-xl font-bold mb-3" style="color:var(--text-primary); letter-spacing:-0.02em"></h2>
+              <div class="flex flex-wrap gap-5">
+                <span id="videoAuthor" class="icon-text"></span>
+                <span id="commentCount" class="icon-text"></span>
+                <span id="likeCount" class="icon-text"></span>
+                <span id="shareCount" class="icon-text"></span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- 统计概览 -->
-      <div id="statsCards" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8"></div>
+        <div id="statsCards" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10"></div>
 
-      <!-- Tab切换 -->
-      <div class="flex flex-wrap gap-2 mb-8 glass p-2">
-        <button class="tab-btn active" data-tab="charts">图表分析</button>
-        <button class="tab-btn" data-tab="comments">评论列表</button>
-        <button class="tab-btn" data-tab="toplist">排行榜</button>
-      </div>
+        <div class="divider mb-10"></div>
 
-      <!-- 图表分析 -->
-      <div id="chartsTab" class="space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="chart-container">
-            <h3 class="text-white font-semibold mb-4">情感分析</h3>
-            <div id="sentimentChart" style="height:350px;"></div>
-          </div>
-          <div class="chart-container">
-            <h3 class="text-white font-semibold mb-4">评论词云</h3>
-            <div id="wordCloudChart" style="height:350px;"></div>
+        <div class="flex items-center justify-between mb-8 reveal">
+          <h2 class="section-title">数据分析</h2>
+          <div class="tab-nav">
+            <button class="tab-item active" data-tab="charts">图表</button>
+            <button class="tab-item" data-tab="comments">评论</button>
+            <button class="tab-item" data-tab="toplist">排行</button>
           </div>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="chart-container">
-            <h3 class="text-white font-semibold mb-4">评论时间分布（按小时）</h3>
-            <div id="hourChart" style="height:350px;"></div>
-          </div>
-          <div class="chart-container">
-            <h3 class="text-white font-semibold mb-4">评论时间分布（按日期）</h3>
-            <div id="dateChart" style="height:350px;"></div>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="chart-container">
-            <h3 class="text-white font-semibold mb-4">评论长度分布</h3>
-            <div id="lengthChart" style="height:350px;"></div>
-          </div>
-          <div class="chart-container">
-            <h3 class="text-white font-semibold mb-4">IP地域分布 Top15</h3>
-            <div id="ipChart" style="height:350px;"></div>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="chart-container">
-            <h3 class="text-white font-semibold mb-4">星期分布</h3>
-            <div id="weekChart" style="height:350px;"></div>
-          </div>
-          <div class="chart-container">
-            <h3 class="text-white font-semibold mb-4">高频词 Top20</h3>
-            <div id="topWordsChart" style="height:350px;"></div>
-          </div>
-        </div>
-      </div>
 
-      <!-- 评论列表 -->
-      <div id="commentsTab" class="hidden">
-        <div class="flex items-center gap-4 mb-4">
-          <input id="commentSearch" type="text" placeholder="搜索评论内容..."
-            class="flex-1 bg-black/30 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:border-purple-500/50 text-sm">
-          <select id="sentimentFilter" class="bg-black/30 border border-white/10 rounded-xl px-4 py-2.5 text-gray-300 focus:outline-none focus:border-purple-500/50 text-sm">
-            <option value="all">全部情感</option>
-            <option value="positive">正面</option>
-            <option value="negative">负面</option>
-            <option value="neutral">中性</option>
-          </select>
-          <select id="sortFilter" class="bg-black/30 border border-white/10 rounded-xl px-4 py-2.5 text-gray-300 focus:outline-none focus:border-purple-500/50 text-sm">
-            <option value="default">默认排序</option>
-            <option value="likes">按点赞数</option>
-            <option value="replies">按回复数</option>
-            <option value="time">按时间</option>
-          </select>
+        <div id="chartsTab" class="tab-content">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+            <div class="chart-card reveal reveal-delay-1">
+              <div class="chart-title">情感分析</div>
+              <div id="sentimentChart" style="height:340px;"></div>
+            </div>
+            <div class="chart-card reveal reveal-delay-2">
+              <div class="chart-title">评论词云</div>
+              <div id="wordCloudChart" style="height:340px;"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+            <div class="chart-card reveal reveal-delay-3">
+              <div class="chart-title">评论时间分布（按小时）</div>
+              <div id="hourChart" style="height:340px;"></div>
+            </div>
+            <div class="chart-card reveal reveal-delay-4">
+              <div class="chart-title">评论时间分布（按日期）</div>
+              <div id="dateChart" style="height:340px;"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+            <div class="chart-card reveal reveal-delay-5">
+              <div class="chart-title">评论长度分布</div>
+              <div id="lengthChart" style="height:340px;"></div>
+            </div>
+            <div class="chart-card reveal reveal-delay-6">
+              <div class="chart-title">IP 地域分布 Top15</div>
+              <div id="ipChart" style="height:340px;"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+            <div class="chart-card reveal reveal-delay-7">
+              <div class="chart-title">星期分布</div>
+              <div id="weekChart" style="height:340px;"></div>
+            </div>
+            <div class="chart-card reveal reveal-delay-8">
+              <div class="chart-title">高频词 Top20</div>
+              <div id="topWordsChart" style="height:340px;"></div>
+            </div>
+          </div>
         </div>
-        <div id="commentsList" class="space-y-3"></div>
-        <div id="loadMoreWrap" class="text-center mt-6 hidden">
-          <button id="loadMoreBtn" class="gradient-btn text-white font-medium py-2.5 px-6 rounded-xl">
-            加载更多
-          </button>
-        </div>
-      </div>
 
-      <!-- 排行榜 -->
-      <div id="toplistTab" class="hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="chart-container">
-            <h3 class="text-white font-semibold mb-4">最多评论用户 Top10</h3>
-            <div id="topCommentersChart" style="height:400px;"></div>
+        <div id="commentsTab" class="hidden tab-content">
+          <div class="flex items-center gap-3 mb-6">
+            <input id="commentSearch" type="text" class="input-apple flex-1" placeholder="搜索评论内容" style="font-size:14px; padding:10px 14px">
+            <select id="sentimentFilter" class="filter-select">
+              <option value="all">全部情感</option>
+              <option value="positive">正面</option>
+              <option value="negative">负面</option>
+              <option value="neutral">中性</option>
+            </select>
+            <select id="sortFilter" class="filter-select">
+              <option value="default">默认排序</option>
+              <option value="likes">按点赞数</option>
+              <option value="replies">按回复数</option>
+              <option value="time">按时间</option>
+            </select>
           </div>
-          <div class="chart-container">
-            <h3 class="text-white font-semibold mb-4">最多获赞用户 Top10</h3>
-            <div id="topLikedUsersChart" style="height:400px;"></div>
+          <div id="commentsList" class="space-y-3"></div>
+          <div id="loadMoreWrap" class="text-center mt-8 hidden">
+            <button id="loadMoreBtn" class="btn-secondary">加载更多</button>
           </div>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="glass-bright p-6">
-            <h3 class="text-white font-semibold mb-4">最多点赞评论 Top10</h3>
-            <div id="topLikedComments" class="space-y-3"></div>
-          </div>
-          <div class="glass-bright p-6">
-            <h3 class="text-white font-semibold mb-4">最多回复评论 Top10</h3>
-            <div id="topRepliedComments" class="space-y-3"></div>
-          </div>
-        </div>
-      </div>
 
-      <!-- 导出按钮 -->
-      <div class="text-center mt-10">
-        <button id="exportBtn" class="gradient-btn text-white font-medium py-3 px-8 rounded-xl">
-          导出全部数据 (JSON)
-        </button>
+        <div id="toplistTab" class="hidden tab-content">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+            <div class="chart-card">
+              <div class="chart-title">最多评论用户 Top10</div>
+              <div id="topCommentersChart" style="height:400px;"></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">最多获赞用户 Top10</div>
+              <div id="topLikedUsersChart" style="height:400px;"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+            <div class="card-flat p-6">
+              <div class="chart-title">最多点赞评论 Top10</div>
+              <div id="topLikedComments" class="space-y-3"></div>
+            </div>
+            <div class="card-flat p-6">
+              <div class="chart-title">最多回复评论 Top10</div>
+              <div id="topRepliedComments" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center py-16">
+          <button id="exportBtn" class="btn-secondary">导出全部数据 (JSON)</button>
+        </div>
       </div>
+    </section>
+  </main>
+
+  <footer class="py-8 px-6" style="background:var(--bg-secondary)">
+    <div class="max-w-[1200px] mx-auto text-center">
+      <p class="text-sm" style="color:var(--text-tertiary)">抖音评论分析工具 · 本地运行 · 数据不上传</p>
     </div>
-  </section>
+  </footer>
 
   <script src="/js/app.js"></script>
 </body>
